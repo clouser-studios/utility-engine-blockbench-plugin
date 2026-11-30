@@ -9,6 +9,7 @@ texture:
   skin: Skin Texture
 
 action:
+  convert_to_utility_model.label: Convert to Utility Model
   create_skin_texture.label: Create Skin Texture
   export_utility_model.label: Export Utility Model
   export_utility_model_as.label: Export Utility Model As

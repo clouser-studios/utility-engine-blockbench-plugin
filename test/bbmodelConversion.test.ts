@@ -169,6 +169,82 @@ describe('File > Convert Project to Utility Model', () => {
 		expect(state.saved).toBe(false)
 		expect(state.cubes).toEqual(['cube'])
 	})
+
+	it.each([
+		['java_block', true],
+		['free', false],
+	])('carries over backface culling from %s', async (formatId, culls) => {
+		await newProject(formatId)
+		const mode = await blockbench.evaluate(utilityFormatId => {
+			Formats[utilityFormatId].convertTo()
+			return Project!.default_backface_culling_mode
+		}, FORMAT_ID)
+
+		expect(mode === 'cull_backfaces').toBe(culls)
+	})
+})
+
+describe('Utility > Convert to Utility Model', () => {
+	const ACTION_ID = 'utility_engine:action/convert-to-utility-model'
+
+	/** Opens a Generic Model with a cube, then converts it through the action's dialog. */
+	async function convertThroughDialog(createCopy: boolean) {
+		await newProject('free')
+		await blockbench.evaluate(
+			(actionId, copy) => {
+				new Cube({ name: 'cube' }).init()
+				Project!.name = 'block'
+				BarItems[actionId].trigger()
+				Dialog.open!.setFormValues({ create_copy: copy }, false)
+				Dialog.open!.confirm()
+			},
+			ACTION_ID,
+			createCopy
+		)
+	}
+
+	it('is only available outside Utility projects', async () => {
+		await newProject('free')
+		const inFree = await blockbench.evaluate(id => Condition(BarItems[id].condition), ACTION_ID)
+		await newProject(FORMAT_ID)
+		await settleUtilityFormat()
+		const inUtility = await blockbench.evaluate(
+			id => Condition(BarItems[id].condition),
+			ACTION_ID
+		)
+
+		expect(inFree).toBe(true)
+		expect(inUtility).toBe(false)
+	})
+
+	it('converts in place', async () => {
+		await convertThroughDialog(false)
+
+		expect(await projectState()).toMatchObject({
+			format: FORMAT_ID,
+			name: 'block',
+			savePath: '',
+			cubes: ['cube'],
+		})
+		expect(await blockbench.evaluate(() => ModelProject.all.length)).toBe(1)
+	})
+
+	it('converts a copy and leaves the original untouched', async () => {
+		await convertThroughDialog(true)
+
+		expect(await projectState()).toMatchObject({
+			format: FORMAT_ID,
+			name: 'block - Converted',
+			savePath: '',
+			cubes: ['cube'],
+		})
+		expect(
+			await blockbench.evaluate(() => ModelProject.all.map(p => [p.name, p.format.id]))
+		).toEqual([
+			['block', 'free'],
+			['block - Converted', FORMAT_ID],
+		])
+	})
 })
 
 describe('backups of Utility projects', () => {

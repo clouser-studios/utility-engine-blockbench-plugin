@@ -1,4 +1,5 @@
 import UtilityIcon from '@assets/icons/icon.png'
+import { CONVERT_TO_UTILITY_MODEL_ACTION } from '@utility/formats/utility-model-project/conversion.ts'
 import { OPEN_PROJECT_SETTINGS_ACTION } from '@utility/formats/utility-model-project/settings.ts'
 import {
 	EXPORT_UTILITY_MODEL_ACTION,
@@ -10,6 +11,7 @@ import { registerDeletableHandlerPatch } from 'blockbench-patch-manager'
 export const TITLE_BAR_MENU = registerDeletableHandlerPatch({
 	id: 'utility_engine:bar-menu/title-bar-menu',
 	dependencies: [
+		`utility_engine:action/convert-to-utility-model`,
 		`utility_engine:action/open-utility-model-settings`,
 		`utility_engine:action/import-utility-model`,
 		`utility_engine:action/export-utility-model`,
@@ -40,6 +42,7 @@ export const TITLE_BAR_MENU = registerDeletableHandlerPatch({
 		menu.label.prepend(createIconImg())
 		blockbenchMenuBar.appendChild(menu.label)
 
+		MenuBar.addAction(CONVERT_TO_UTILITY_MODEL_ACTION.get(), menu.id)
 		MenuBar.addAction(OPEN_PROJECT_SETTINGS_ACTION.get(), menu.id)
 		MenuBar.addAction(IMPORT_UTILITY_MODEL_ACTION.get(), menu.id)
 		MenuBar.addAction(EXPORT_UTILITY_MODEL_ACTION.get(), menu.id)
