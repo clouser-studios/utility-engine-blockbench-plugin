@@ -63,6 +63,7 @@ const BACKFACE_CULLING_TOGGLE = new Toggle('utility_engine:backface-culling-togg
 })
 
 function updateBackfaceCulling(material: THREE.Material, enableBackfaceCulling?: boolean) {
+	if (!condition()) return
 	if (enableBackfaceCulling === true) {
 		material.side = THREE.FrontSide
 	} else if (enableBackfaceCulling === false) {
