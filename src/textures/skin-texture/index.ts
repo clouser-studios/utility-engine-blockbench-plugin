@@ -116,7 +116,18 @@ export interface ISkinTextureData extends TextureData {
 	isSkinTexture?: boolean
 }
 
-class OverrideTexture extends Texture {
+const ORIGINAL_TEXTURE = Texture
+
+class OverrideTexture extends ORIGINAL_TEXTURE {
+	/**
+	 * Blockbench's own import, drag-drop and paste create textures from its internal base class,
+	 * so `instanceof Texture` must accept those too. Subclasses keep the default check.
+	 */
+	static [Symbol.hasInstance](instance: unknown): boolean {
+		if (this === OverrideTexture) return instance instanceof ORIGINAL_TEXTURE
+		return Function.prototype[Symbol.hasInstance].call(this, instance)
+	}
+
 	constructor(data?: TextureData, uuid?: string, forceNotSkinTexture = false) {
 		if (!forceNotSkinTexture && data?.isSkinTexture) {
 			// REVIEW: This might not be necessary anymore now that we're using a custom codec.
