@@ -51,7 +51,7 @@ function renderCube(cube: Cube) {
 	element.from = [...cube.from]
 	element.to = [...cube.to]
 
-	element.enableBackfaceCulling = cube.enableBackfaceCulling
+	element.enableBackfaceCulling = !!cube.enableBackfaceCulling
 
 	// `skin_model` defaults to 'all', which is the absence of a constraint - omit it.
 	if (cube.skin_model && cube.skin_model !== 'all') {
@@ -123,7 +123,7 @@ function renderMesh(mesh: Mesh): UtilityModel.Mesh {
 		},
 		vertices: saveCopy.vertices,
 		faces: saveCopy.faces,
-		enableBackfaceCulling: mesh.enableBackfaceCulling,
+		enableBackfaceCulling: !!mesh.enableBackfaceCulling,
 	}
 
 	// `skin_model` defaults to 'all', which is the absence of a constraint - omit it.
